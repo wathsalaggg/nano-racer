@@ -53,3 +53,10 @@ func TestLapsBelowOneBecomesOne(t *testing.T) {
 		t.Errorf("function ran %d times, want 1", calls)
 	}
 }
+
+func TestRunWithoutLanes(t *testing.T) {
+	results := New().Run()
+	if results == nil || len(results) != 0 {
+		t.Errorf("empty race returned %v, want an empty slice", results)
+	}
+}

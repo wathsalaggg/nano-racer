@@ -75,6 +75,11 @@ func (r *Race) Run() []Result {
 	// Each lane writes into its own slot, so no two lanes ever touch the
 	// same piece of memory. That is what makes this safe.
 	results := make([]Result, len(r.lanes))
+	if len(r.lanes) == 0 {
+		// No lanes means there are no progress bars to draw. Return the
+		// empty slice before watch has a chance to move the cursor.
+		return results
+	}
 
 	// A WaitGroup is a counter of jobs still running.
 	// "var" declares a variable without giving it a value; a WaitGroup is
