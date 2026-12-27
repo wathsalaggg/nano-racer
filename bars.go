@@ -32,7 +32,7 @@ func (r *Race) watch(progress []atomic.Int64) {
 	for {
 		stillRunning := r.drawBars(progress)
 		if !stillRunning {
-			return // that was the final drawing, with every bar full
+			return // that was the final drawing, with every lane finished or crashed
 		}
 		// Pause before drawing again: 20 drawings per second looks smooth
 		// and costs almost nothing.
@@ -63,6 +63,10 @@ func (r *Race) drawBars(progress []atomic.Int64) bool {
 		// Load reads the counter safely while a lane may be changing it.
 		// It gives an int64, and int(...) converts that to a plain int.
 		done := int(progress[i].Load())
+		if done < 0 {
+			fmt.Printf("%-*s [%s] crashed\n", nameWidth, l.name, strings.Repeat("-", barWidth))
+			continue
+		}
 		if done < r.laps {
 			stillRunning = true
 		}

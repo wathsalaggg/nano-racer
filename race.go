@@ -20,9 +20,10 @@ type lane struct {
 // Result is what one lane achieved. It starts with a capital letter because
 // people using the library need to read it.
 type Result struct {
-	Name   string
-	Total  time.Duration // time for all the laps together
-	PerLap time.Duration // average time for one lap
+	Name    string
+	Crashed bool          // the lane stopped because its function panicked
+	Total   time.Duration // time for all the laps together
+	PerLap  time.Duration // average time for one lap
 }
 
 // Race holds everything about one race: who is in it and how long it is.
@@ -121,7 +122,14 @@ func (r *Race) Run() []Result {
 // Lowercase name, so it is a private helper.
 //
 // done is this lane's lap counter. It goes up by one after every lap.
-func (r *Race) runLane(l lane, done *atomic.Int64) Result {
+func (r *Race) runLane(l lane, done *atomic.Int64) (result Result) {
+	// Recover in this lane's goroutine so a panic cannot stop the other lanes.
+	defer func() {
+		if recover() != nil {
+			result = Result{Name: l.name, Crashed: true}
+			done.Store(-1) // a negative counter tells the bars this lane crashed
+		}
+	}()
 	start := time.Now()
 	for i := 0; i < r.laps; i++ {
 		l.fn()
