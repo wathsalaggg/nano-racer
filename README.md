@@ -59,7 +59,7 @@ and then the results:
 
 ## Try it
 
-The `examples` folder has four races you can run straight away:
+Try these races from the `examples` folder:
 
 | Command | The race |
 |---|---|
@@ -67,6 +67,7 @@ The `examples` folder has four races you can run straight away:
 | `go run ./examples/lookup` | finding a number in a slice against a map |
 | `go run ./examples/sorting` | bubble sort, insertion sort and Go's `sort.Ints` |
 | `go run ./examples/fibonacci` | a function that calls itself against a simple loop |
+| `go run ./examples/preallocate` | appending to an empty slice with and without reserving enough room |
 
 Start with `basic`. Its comments explain the Go basics that the others
 build on.
